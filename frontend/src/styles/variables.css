@@ -1,0 +1,11 @@
+:root {
+  font-family: "Yandex Sans Display", Inter, system-ui, sans-serif;
+  color: #4d2153;
+  --color-brand: #632b6b;
+  --color-brand-soft: #9d80b9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5eff6;
+  --color-border: #ddcbe0;
+  --radius-card: 16px;
+}
+

@@ -1,0 +1,60 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  color: white;
+  background: var(--color-brand);
+}
+.sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+  color: white;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 8px;
+}
+.brand-mark img { display: block; width: 26px; height: 23px; }
+.sidebar nav { display: grid; gap: 8px; }
+.sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color .15s;
+}
+.sidebar nav a.active, .sidebar nav a:hover { background: rgb(255 255 255 / 10%); }
+.sidebar nav a.active { font-weight: 600; }
+.sidebar a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+.nav-icon { display: block; width: 20px; height: 20px; flex: none; object-fit: contain; }
+.profile { margin-top: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.profile small { display: block; color: rgb(255 255 255 / 70%); font-size: 11px; margin-top: 3px; }
+.student-avatar { display: block; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+@media (max-width: 1000px) {
+  .sidebar { padding: 24px 16px; }
+  .sidebar .brand { font-size: 19px; }
+}
+@media (max-width: 700px) {
+  .sidebar { position: relative; height: auto; padding: 18px; gap: 18px; }
+  .sidebar nav { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .sidebar nav a { padding: 10px 3px; flex-direction: column; justify-content: center; text-align: center; font-size: 10px; gap: 7px; }
+  .profile { display: none; }
+}

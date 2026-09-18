@@ -1,0 +1,9 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "BrainQuery API", "version": "0.1.0" },
+  "paths": {
+    "/health": { "get": { "summary": "Health check", "responses": { "200": { "description": "Healthy" } } } },
+    "/groups": { "get": { "summary": "List joined groups and classes", "responses": { "200": { "description": "Group list" } } } }
+  }
+}
+

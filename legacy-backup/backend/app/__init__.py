@@ -1,0 +1,2 @@
+"""BrainQuery backend application."""
+

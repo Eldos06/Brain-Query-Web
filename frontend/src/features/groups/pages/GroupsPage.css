@@ -1,0 +1,20 @@
+.groups-page { max-width: 1120px; margin: 0 auto; }
+.groups-page h1 { margin-bottom: 8px; font-size: 34px; }
+.groups-page__actions { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; margin: 28px 0; }
+.groups-page__actions input { min-height: 42px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: 10px; }
+.group-filters { display: flex; gap: 24px; margin: 20px 0; }
+.group-filters button { padding: 8px 0; border: 0; color: #806085; background: transparent; cursor: pointer; }
+.group-filters button.active { color: var(--color-brand); font-weight: 700; }
+.groups-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.group-card { padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: white; box-shadow: 0 4px 16px rgba(77, 33, 83, .05); }
+.group-card__cover { display: flex; justify-content: space-between; padding: 16px; margin-bottom: 14px; border-radius: 10px; color: var(--color-brand); background: var(--color-surface-muted); font-weight: 700; }
+.group-card p { color: #806085; }
+.group-card progress { width: 100%; accent-color: var(--color-brand-soft); }
+.group-card .button { width: 100%; }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(77, 33, 83, .35); }
+.modal__panel { width: min(560px, 100%); display: grid; gap: 16px; padding: 28px; border-radius: 20px; background: white; }
+.modal__panel label { display: grid; gap: 6px; font-weight: 700; }
+.modal__panel input, .modal__panel textarea { padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-muted); }
+.modal__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 1000px) { .groups-grid { grid-template-columns: 1fr 1fr; } }
+
