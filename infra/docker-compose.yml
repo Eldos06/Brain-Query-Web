@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17
+    container_name: brainquery-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: brainquery
+      POSTGRES_USER: brainquery_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-brainquery_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brainquery_user -d brainquery"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

@@ -13,3 +13,4 @@ test-results/
 .vscode/
 storage-data/
 backend/data/
+*.db

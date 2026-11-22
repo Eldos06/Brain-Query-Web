@@ -1,0 +1,1 @@
+"""BrainQuery application package."""

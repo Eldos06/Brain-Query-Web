@@ -1,21 +1,22 @@
 # BrainQuery
 
-A simple local website with an HTML, CSS, and vanilla JavaScript frontend and a Python backend.
+A local learning website with a vanilla JavaScript frontend and a FastAPI + SQLAlchemy backend.
 
 ## Run
 
-Install Python 3.10 or newer, then open PowerShell in this project folder:
+Install Python 3.10 or newer and backend dependencies, then open PowerShell in this project folder:
 
 ```powershell
+pip install -e "./backend[dev]"
 python backend/server.py
 ```
 
 Open **http://localhost:8000**. Press **Ctrl+C** to stop.
 
 If Windows does not recognize `python`, use `py backend/server.py`.
-If port 8000 is busy, run `python backend/server.py --port 8001` and open http://localhost:8001.
+If port 8000 is busy, the launcher automatically uses the next free port and prints its address. You can also choose one explicitly, for example `python backend/server.py --port 8001`.
 
-Python serves both the website and the API. No Docker, Node.js, npm, pip installation, database server, or build step is needed. Open the website through the server rather than double-clicking index.html.
+Python serves both the website and the API. The default local database is SQLite, so Docker is optional. To use PostgreSQL instead, see `backend/README.md` and run `docker compose -f infra/docker-compose.yml up -d`.
 
 ## Project files
 
@@ -24,10 +25,11 @@ Python serves both the website and the API. No Docker, Node.js, npm, pip install
 - `frontend/src/features/` — Home, Progress, and Groups pages.
 - `frontend/src/styles/` — shared CSS.
 - `frontend/public/` — images and favicon.
-- `backend/server.py` — Python web server and group API.
-- `backend/data/groups.json` — created when you save your first group.
-- `backend/data/study.json` — saved daily study activity, created on your first review or manual log.
-- `backend/test_server.py` — API and static file tests.
+- `backend/app/` — FastAPI routes, schemas, business services, and SQLAlchemy models.
+- `backend/server.py` — compatibility launcher for the FastAPI application.
+- `backend/pyproject.toml` — backend dependencies and project metadata.
+- `infra/docker-compose.yml` — optional PostgreSQL service.
+- `backend/tests/` — API and static-file integration tests.
 - `legacy-backup/` — preserved files from the previous setup; unused by this app.
 
 ## Current features
@@ -41,7 +43,7 @@ Groups supports loading, searching, filtering, creating groups/classes, and look
 ## Test
 
 ```powershell
-python -m unittest discover -s backend -p "test_*.py" -v
+python -m unittest discover -s backend/tests -p "test_*.py" -v
 ```
 
-Tests use temporary data and do not modify your saved groups or study history.
+Tests use a temporary SQLite database and do not modify saved data.

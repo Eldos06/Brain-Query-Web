@@ -1,10 +1,18 @@
 # Backend
 
-Uses Python 3.10+ and its standard library only.
+The backend now uses FastAPI, SQLAlchemy, and a layered `app/` package. The browser-facing routes are unchanged, so the existing frontend continues to work.
 
-From the project root, run `python backend/server.py`.
+From the project root, run `python backend/server.py` and open http://localhost:8000.
 
-The server binds to the local computer at http://localhost:8000 and serves the frontend and these endpoints:
+Install dependencies once with `pip install -e "./backend[dev]"`. Without `DATABASE_URL`, the app uses a local SQLite file in `backend/data/`; this makes the first run simple. Existing `study.json` history is imported into that database on first startup.
+
+For PostgreSQL, run `docker compose -f infra/docker-compose.yml up -d`, then set this PowerShell environment variable before launching the backend:
+
+```text
+$env:DATABASE_URL="postgresql+psycopg://brainquery_user:your-password@localhost:5432/brainquery"
+```
+
+The server binds to the local computer at http://localhost:8000 and exposes these endpoints:
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -15,8 +23,6 @@ The server binds to the local computer at http://localhost:8000 and serves the f
 | GET | /api/study | Daily card counts and the server's local date |
 | POST | /api/study | Record reviews with date (YYYY-MM-DD), count (1–10000), and a unique id |
 
-Group data is saved to backend/data/groups.json, relative to the script location. All local groups are available to the single local user. The join endpoint validates a code and returns a group; it does not manage separate user accounts.
+The code is organized as follows: `api/` accepts HTTP requests, `schemas/` validates data, `services/` owns business rules, `models/` defines database tables, and `db/` holds database setup. `alembic/` is reserved for reviewed production migrations.
 
-This server is for local development and learning. Home's AI generation and live study dialogs are previews.
-
-Study events are saved in backend/data/study.json. Repeating a request with the same id and data is safe and does not count twice. Future dates and invalid counts are rejected. No sample study activity is added to your history.
+All local groups are available to the single local user. The join endpoint validates a code and returns a group; it does not manage separate user accounts. Repeating a study request with the same id and data is safe and does not count twice.
