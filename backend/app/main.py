@@ -12,7 +12,7 @@ from app.api.router import api_router
 from app.core.config import API_PREFIX, APP_NAME, DATA_DIR, PROJECT_DIR
 from app.db.base import Base
 from app.db.session import SessionLocal, engine
-from app.models import Group, StudyReview  # noqa: F401 - registers models
+from app.models import Card, Deck, Group, Rating, Student, StudyReview  # noqa: F401 - registers models
 from app.services.groups import seed_groups
 from app.services.study import import_legacy_study_data
 

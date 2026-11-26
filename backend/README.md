@@ -22,7 +22,17 @@ The server binds to the local computer at http://localhost:8000 and exposes thes
 | POST | /api/groups/join | Look up a group using its code |
 | GET | /api/study | Daily card counts and the server's local date |
 | POST | /api/study | Record reviews with date (YYYY-MM-DD), count (1–10000), and a unique id |
+| GET / POST | /api/students | List or create students |
+| GET | /api/students/{student_id} | Read one student |
+| GET / POST | /api/decks | List decks (optional `?student_id=`) or create a deck |
+| GET | /api/decks/{deck_id} | Read one deck |
+| GET / POST | /api/cards | List cards (optional `?deck_id=`) or create a card |
+| GET | /api/cards/{card_id} | Read one card |
+| GET | /api/cards/{card_id}/ratings | Read a card's rating history |
+| POST | /api/ratings | Save `HARD`, `NORMAL`, or `EASY` for a card |
 
 The code is organized as follows: `api/` accepts HTTP requests, `schemas/` validates data, `services/` owns business rules, `models/` defines database tables, and `db/` holds database setup. `alembic/` is reserved for reviewed production migrations.
+
+The flashcard data model follows the ER diagram: `Student 1 → N Deck`, `Deck 1 → N Card`, and `Card 1 → N Rating`. Ratings are restricted to `HARD`, `NORMAL`, and `EASY`; a rating represents how well the user remembered a card.
 
 All local groups are available to the single local user. The join endpoint validates a code and returns a group; it does not manage separate user accounts. Repeating a study request with the same id and data is safe and does not count twice.

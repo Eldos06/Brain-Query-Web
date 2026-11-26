@@ -54,6 +54,23 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/study").json()["days"]["2001-02-03"], 25)
         self.assertEqual(self.client.post("/api/study", json={**event, "count": 1}).status_code, 400)
 
+    def test_student_deck_card_and_rating_hierarchy(self):
+        student = self.client.post("/api/students", json={"first_name": "Aidar", "last_name": "Nurbol", "nickname": "aidar"})
+        self.assertEqual(student.status_code, 201)
+
+        deck = self.client.post("/api/decks", json={"student_id": student.json()["id"], "deck_name": "Python basics"})
+        self.assertEqual(deck.status_code, 201)
+
+        card = self.client.post("/api/cards", json={"deck_id": deck.json()["id"], "front": "What is a list?", "back": "An ordered collection."})
+        self.assertEqual(card.status_code, 201)
+
+        rating = self.client.post("/api/ratings", json={"card_id": card.json()["id"], "rating": "EASY"})
+        self.assertEqual(rating.status_code, 201)
+        self.assertEqual(rating.json()["rating"], "EASY")
+        self.assertEqual(self.client.get(f"/api/cards/{card.json()['id']}/ratings").json()[0]["id"], rating.json()["id"])
+        self.assertEqual(self.client.post("/api/ratings", json={"card_id": card.json()["id"], "rating": "MEDIUM"}).status_code, 400)
+        self.assertEqual(self.client.post("/api/cards", json={"deck_id": "missing", "front": "x", "back": "y"}).status_code, 404)
+
     def test_invalid_requests_return_frontend_friendly_errors(self):
         response = self.client.post("/api/groups", json={"name": "x", "subject": "Math"})
         self.assertEqual(response.status_code, 400)
