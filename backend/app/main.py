@@ -8,8 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.router import api_router
 from app.core.config import API_PREFIX, APP_NAME, DATA_DIR, PROJECT_DIR
+from app.api.router import api_router
 from app.db.base import Base
 from app.db.session import SessionLocal, engine
 from app.models import Card, Deck, Group, Rating, Student, StudyReview  # noqa: F401 - registers models

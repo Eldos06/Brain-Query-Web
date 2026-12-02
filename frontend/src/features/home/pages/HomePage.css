@@ -161,6 +161,45 @@
   border:0;
   color:inherit
 }
+.gemini-open {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:10px 0 0 20px;
+  padding:9px 15px;
+  color:#713479;
+  background:#f7e7fa;
+  border:1px solid #d8b7df;
+  border-radius:18px;
+  font-size:13px;
+  font-weight:700
+}
+.gemini-chat {
+  margin:10px 0 12px 20px;
+  padding:16px;
+  background:#fff;
+  border:1px solid #e3d2e8;
+  border-radius:18px;
+  box-shadow:0 5px 14px #38223d20
+}
+.gemini-chat[hidden] { display:none }
+.gemini-chat-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.gemini-chat-heading h2 { margin:0; font-size:17px }
+.gemini-chat-heading p { margin:4px 0 0; color:#8b7890; font-size:12px }
+.gemini-clear { padding:7px 10px; border:1px solid #e3d2e8; border-radius:12px; color:#713479; background:#fff; font-size:12px }
+.gemini-clear:disabled { opacity:.55; cursor:wait }
+.gemini-messages { display:flex; flex-direction:column; gap:9px; max-height:260px; overflow-y:auto; padding:14px 2px }
+.gemini-welcome { color:#8b7890; font-size:13px; text-align:center }
+.gemini-message { max-width:90%; margin:0; padding:10px 12px; border-radius:14px; font-size:13px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere }
+.gemini-message--user { align-self:flex-end; background:#713479; color:#fff; border-bottom-right-radius:4px }
+.gemini-message--model { align-self:flex-start; background:#f6eff8; color:#44224a; border-bottom-left-radius:4px }
+.gemini-form { display:flex; align-items:flex-end; gap:8px }
+.gemini-form textarea { flex:1; min-width:0; resize:vertical; max-height:120px; padding:10px; border:1px solid #d8c4de; border-radius:12px; color:#44224a; font:inherit; font-size:13px }
+.gemini-form .home-primary { flex:none; padding:10px 14px }
+.gemini-form .home-primary:disabled { opacity:.6; cursor:wait }
+.gemini-status { min-height:18px; margin:8px 0 0; color:#8b7890; font-size:11px }
+.gemini-status:not(:empty) { overflow-wrap:anywhere }
+.home-page .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
 
 .progress-area {
   padding-top:36px

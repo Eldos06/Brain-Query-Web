@@ -5,6 +5,24 @@ from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 PROJECT_DIR = BACKEND_DIR.parent
+
+
+def _load_local_env() -> None:
+    """Load simple KEY=value settings from the ignored backend/.env file."""
+    env_file = BACKEND_DIR / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8-sig").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            continue
+        key, value = stripped.split("=", 1)
+        value = value.strip().strip("\"'")
+        if key.strip():
+            os.environ.setdefault(key.strip(), value)
+
+
+_load_local_env()
 DATA_DIR = Path(os.getenv("BRAINQUERY_DATA_DIR", BACKEND_DIR / "data"))
 
 

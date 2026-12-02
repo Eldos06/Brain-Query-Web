@@ -1,4 +1,5 @@
 import { getActivity, recordActivity, summarize, renderCalendar, fullDate } from "../../progress/activity.js";
+import { apiClient } from "../../../services/apiClient.js";
 const studyCards = [100, 70, 30];
 
 function escapeHtml(value) {
@@ -18,6 +19,13 @@ export function renderHome(page) {
     <div class="home-workspace">
       <section class="learning-area" aria-labelledby="home-title">
         <h1 id="home-title">Home</h1>
+        <button type="button" class="gemini-open" id="gemini-open" aria-expanded="true" aria-controls="gemini-chat">Hide Gemini chat</button>
+        <section class="gemini-chat" id="gemini-chat" aria-label="Chat with Gemini">
+          <div class="gemini-chat-heading"><div><h2>Chat with Gemini</h2><p>Ask a question or talk through a topic.</p></div><button type="button" class="gemini-clear" id="gemini-clear">New chat</button></div>
+          <div class="gemini-messages" id="gemini-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <form class="gemini-form" id="gemini-form"><label class="sr-only" for="gemini-input">Message Gemini</label><textarea id="gemini-input" rows="2" maxlength="4000" placeholder="Ask Gemini anything about your studies…" required></textarea><button type="submit" class="home-primary">Send</button></form>
+          <p class="gemini-status" id="gemini-status" role="status">Your conversation is kept on this page while it is open.</p>
+        </section>
         <div class="hero-art"><div class="hero-heading"><span>What shall we</span><strong>Learn ?</strong></div><img class="book-art" src="/images/figma/book.png" width="295" height="295" alt="An open book with a pink ribbon"></div>
         <div class="composer-area">
           <div class="upload-actions"><button id="upload-action"><img class="icon" src="/images/figma/upload.svg" width="24" height="24" alt="">Upload</button><button id="photo-action"><img class="icon" src="/images/figma/camera.svg" width="24" height="24" alt="">Photo</button></div>
@@ -62,10 +70,85 @@ export function renderHome(page) {
   const attachmentSlot = page.querySelector("#attachment-slot");
   const generateSlot = page.querySelector("#generate-slot");
   const dialogSlot = page.querySelector("#home-dialog");
+  const chatPanel = page.querySelector("#gemini-chat");
+  const chatMessages = page.querySelector("#gemini-messages");
+  const chatInput = page.querySelector("#gemini-input");
+  const chatStatus = page.querySelector("#gemini-status");
+  let conversation = [];
+
+  function drawConversation() {
+    chatMessages.replaceChildren();
+    if (!conversation.length) {
+      const welcome = document.createElement("p");
+      welcome.className = "gemini-welcome";
+      welcome.textContent = "Your questions and Gemini’s replies will appear here.";
+      chatMessages.append(welcome);
+      return;
+    }
+    for (const message of conversation) {
+      const bubble = document.createElement("p");
+      bubble.className = `gemini-message gemini-message--${message.role === "user" ? "user" : "model"}`;
+      bubble.textContent = message.text;
+      chatMessages.append(bubble);
+    }
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  drawConversation();
+  page.querySelector("#gemini-open").addEventListener("click", (event) => {
+    const isOpen = !chatPanel.hidden;
+    chatPanel.hidden = isOpen;
+    event.currentTarget.setAttribute("aria-expanded", String(!isOpen));
+    event.currentTarget.textContent = isOpen ? "✦ Chat with Gemini" : "Hide Gemini chat";
+    if (!isOpen) chatInput.focus();
+  });
+  page.querySelector("#gemini-clear").addEventListener("click", () => {
+    conversation = [];
+    chatStatus.textContent = "New conversation. What would you like to learn?";
+    drawConversation();
+    chatInput.focus();
+  });
+  async function sendGeminiMessage(text, form) {
+    if (!text) return;
+    conversation.push({ role: "user", text });
+    const sentConversation = conversation.slice(-11);
+    if (sentConversation[0]?.role === "model") sentConversation.shift();
+    chatInput.value = "";
+    drawConversation();
+    const sendButton = form.querySelector("button[type='submit']");
+    const clearButton = page.querySelector("#gemini-clear");
+    sendButton.disabled = true;
+    clearButton.disabled = true;
+    chatInput.disabled = true;
+    chatStatus.textContent = "Gemini is thinking…";
+    try {
+      const result = await apiClient("/chat", { method: "POST", body: JSON.stringify({ messages: sentConversation }) });
+      conversation.push({ role: "model", text: result.reply });
+      conversation = conversation.slice(-12);
+      drawConversation();
+      chatStatus.textContent = "You can ask a follow-up or start a new chat.";
+    } catch (error) {
+      conversation.pop();
+      chatInput.value = text;
+      drawConversation();
+      chatStatus.textContent = error.message || "Could not reach Gemini. Please try again.";
+    } finally {
+      sendButton.disabled = false;
+      clearButton.disabled = false;
+      chatInput.disabled = false;
+      chatInput.focus();
+    }
+  }
+  const chatForm = page.querySelector("#gemini-form");
+  chatForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    sendGeminiMessage(chatInput.value.trim(), chatForm);
+  });
 
   function updateComposer() {
     attachmentSlot.innerHTML = attachment ? `<div class="attached-file"><span>${escapeHtml(attachment.name)}</span><button type="button" aria-label="Remove attachment">×</button></div>` : "";
-    generateSlot.innerHTML = notes.value.trim() || attachment ? '<button type="submit" class="generate-button">Generate cards <span>↗</span></button>' : "";
+    generateSlot.innerHTML = attachment
+      ? '<button type="submit" class="generate-button">Generate cards <span>↗</span></button>'
+      : notes.value.trim() ? '<button type="submit" class="generate-button">Chat with Gemini <span>↗</span></button>' : "";
     attachmentSlot.querySelector("button")?.addEventListener("click", () => { attachment = null; upload.value = ""; photo.value = ""; updateComposer(); });
   }
 
@@ -74,7 +157,21 @@ export function renderHome(page) {
   page.querySelector(".add-source").addEventListener("click", () => upload.click());
   for (const input of [upload, photo]) input.addEventListener("change", () => { attachment = input.files?.[0] ?? null; updateComposer(); });
   notes.addEventListener("input", updateComposer);
-  page.querySelector("#study-composer").addEventListener("submit", (event) => { event.preventDefault(); if (notes.value.trim() || attachment) openDialog("generate"); });
+  page.querySelector("#study-composer").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (attachment) {
+      openDialog("generate");
+      return;
+    }
+    const question = notes.value.trim();
+    if (!question) return;
+    notes.value = "";
+    updateComposer();
+    chatPanel.hidden = false;
+    page.querySelector("#gemini-open").setAttribute("aria-expanded", "true");
+    chatInput.value = question;
+    chatForm.requestSubmit();
+  });
   page.querySelectorAll("[data-dialog]").forEach((button) => button.addEventListener("click", () => openDialog(button.dataset.dialog)));
 
   function closeDialog() { dialogSlot.innerHTML = ""; }

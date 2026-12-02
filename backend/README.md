@@ -12,11 +12,16 @@ For PostgreSQL, run `docker compose -f infra/docker-compose.yml up -d`, then set
 $env:DATABASE_URL="postgresql+psycopg://brainquery_user:your-password@localhost:5432/brainquery"
 ```
 
+To enable the home page Gemini chat, create a key in [Google AI Studio](https://aistudio.google.com/app/apikey), then set it in the server's environment before starting the app. In PowerShell, use `$env:GEMINI_API_KEY="your-key"`. The key stays on the backend and is never sent to the browser. The default model is `gemini-3.8-flash`; set `GEMINI_MODEL` to change it.
+
+Some Google AI Studio projects do not have Gemini free tier access. If Google returns that restriction, billing must be enabled for the project before its API key can generate replies.
+
 The server binds to the local computer at http://localhost:8000 and exposes these endpoints:
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | /api/health | Server status |
+| POST | /api/chat | Send a conversation to Gemini and return a study focused reply |
 | GET | /api/groups | List saved and sample groups |
 | POST | /api/groups | Create a group with name, subject, optional description, and is_class |
 | POST | /api/groups/join | Look up a group using its code |
