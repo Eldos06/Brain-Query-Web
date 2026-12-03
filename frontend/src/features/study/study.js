@@ -85,7 +85,7 @@ function runSession(page, deck) {
     stage.innerHTML = `<article class="study-card" id="card" tabindex="0" aria-label="Flashcard. Press space to show the answer.">
       <span class="study-label">QUESTION</span>
       <p class="study-front">${esc(card.front)}</p>
-      <div class="study-answer" hidden><hr><span class="study-label">ANSWER</span><p class="study-back">${esc(card.back)}</p>${card.note ? `<small>${esc(card.note)}</small>` : ""}</div>
+      <div class="study-answer" hidden><hr><span class="study-label">ANSWER</span><p class="study-answer-text">${esc(card.back)}</p>${card.note ? `<small>${esc(card.note)}</small>` : ""}</div>
     </article>`;
     actions.innerHTML = `<button class="study-show" id="show">Show answer</button>`;
     hint.textContent = "Tap space or the card to flip it";
