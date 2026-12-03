@@ -1,6 +1,7 @@
 import { renderHome } from "./features/home/pages/home.js";
 import { renderGroups } from "./features/groups/pages/groups.js";
 import { renderProgress } from "./features/progress/progress.js";
+import { renderStudy } from "./features/study/study.js";
 
 const routes = [
   ["Dashboard", "/dashboard", "home"],
@@ -28,6 +29,7 @@ function render() {
   if (path === "/dashboard") renderHome(page);
   else if (path === "/groups") renderGroups(page);
   else if (path === "/progress") renderProgress(page);
+  else if (path === "/study") renderStudy(page); 
   else {
     const title = routes.find(([, href]) => href === path)?.[0] ?? "Page not found";
     page.innerHTML = `<section class="panel"><h1>${title}</h1><p>This feature is ready for implementation.</p></section>`;

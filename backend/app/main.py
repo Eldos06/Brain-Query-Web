@@ -14,6 +14,7 @@ from app.db.base import Base
 from app.db.session import SessionLocal, engine
 from app.models import Card, Deck, Group, Rating, Student, StudyReview  # noqa: F401 - registers models
 from app.services.groups import seed_groups
+from app.services.seed_decks import seed_decks
 from app.services.study import import_legacy_study_data
 
 FRONTEND_DIR = PROJECT_DIR / "frontend"
@@ -26,6 +27,7 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         seed_groups(db)
+        seed_decks(db) 
         import_legacy_study_data(db)
     yield
 
