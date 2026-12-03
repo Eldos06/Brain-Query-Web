@@ -14,8 +14,11 @@ const routes = [
 ];
 
 const root = document.getElementById("root");
+let teardown = null; // cleanup function returned by the current page, if any
 
 function render() {
+  teardown?.();
+  teardown = null;
   const path = window.location.pathname === "/" ? "/dashboard" : window.location.pathname;
   const activePath = path.startsWith("/cards/") ? "/decks" : path;
   root.innerHTML = `<div class="app-shell">
@@ -32,7 +35,7 @@ function render() {
   if (path === "/dashboard") renderHome(page);
   else if (path === "/groups") renderGroups(page);
   else if (path === "/progress") renderProgress(page);
-  else if (path === "/study") renderStudy(page); 
+  else if (path === "/study") teardown = renderStudy(page); 
   else if (path === "/decks") renderDecks(page);
   else if (path === "/cards/new") renderCardEditor(page);
   else if (path === "/cards/edit") {
