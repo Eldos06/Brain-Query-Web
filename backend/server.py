@@ -24,7 +24,7 @@ def main() -> None:
     port = available_port(host, args.port)
     if port != args.port:
         print(f"Port {args.port} is busy; starting BrainQuery at http://localhost:{port}", flush=True)
-    uvicorn.run("app.main:app", host=host, port=port, reload=False)
+    uvicorn.run("app.main:app", host=host, port=port, reload=True)
 
 
 if __name__ == "__main__":

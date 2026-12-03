@@ -1,4 +1,4 @@
-"""Small server-side proxy for the Gemini study chat."""
+"""Small server-side proxy for the study chat (any OpenAI-compatible API: Groq, OpenRouter, xAI...)."""
 
 import json
 import os
@@ -10,56 +10,59 @@ from fastapi import APIRouter, HTTPException
 from app.schemas.chat import ChatRequest, ChatResponse
 
 router = APIRouter(prefix="/chat", tags=["chat"])
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+
+DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_MODEL = "llama-3.3-70b-versatile"
+SYSTEM_PROMPT = (
+    "You are BrainQuery's friendly study helper. Explain ideas clearly, encourage learning, "
+    "and keep replies concise. If asked for homework answers, guide the student through the reasoning."
+)
 
 
 @router.post("", response_model=ChatResponse)
 def chat(payload: ChatRequest) -> ChatResponse:
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("AI_API_KEY") or os.getenv("XAI_API_KEY")
+    model = os.getenv("AI_MODEL") or os.getenv("GROK_MODEL") or DEFAULT_MODEL
+    base_url = (os.getenv("AI_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
     if not api_key:
-        raise HTTPException(status_code=503, detail="Gemini chat is not configured yet. Set GEMINI_API_KEY on the server and restart it.")
+        raise HTTPException(status_code=503, detail="AI chat is not configured yet. Set AI_API_KEY in backend/.env and restart the server.")
 
-    contents = [
-        {"role": message.role, "parts": [{"text": message.text.strip()}]}
-        for message in payload.messages
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + [
+        {"role": message.role, "content": message.text.strip()} for message in payload.messages
     ]
-    if not any(message["role"] == "user" for message in contents):
+    if not any(message["role"] == "user" for message in messages):
         raise HTTPException(status_code=400, detail="Add a question before sending.")
 
     request = Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-        data=json.dumps({
-            "systemInstruction": {"parts": [{"text": "You are BrainQuery's friendly study helper. Explain ideas clearly, encourage learning, and keep replies concise. If asked for homework answers, guide the student through the reasoning."}]},
-            "contents": contents,
-            "generationConfig": {"maxOutputTokens": 700},
-        }).encode(),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        f"{base_url}/chat/completions",
+        data=json.dumps({"model": model, "messages": messages, "max_tokens": 700, "stream": False}).encode(),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "BrainQuery/1.0",
+        },
         method="POST",
     )
     try:
-        with urlopen(request, timeout=35) as response:
+        with urlopen(request, timeout=60) as response:
             data = json.loads(response.read())
     except HTTPError as error:
-        try:
-            provider_error = json.loads(error.read()).get("error", {}).get("message", "")
-        except (json.JSONDecodeError, AttributeError):
-            provider_error = ""
-        if error.code == 403 and "free tier is not available" in provider_error.lower():
-            raise HTTPException(status_code=503, detail="Gemini says this Google project does not have free tier access. Billing must be enabled for the project in Google AI Studio before chat can reply.") from error
-        if error.code in (400, 401, 403):
-            raise HTTPException(status_code=502, detail="Gemini could not accept this request. Check the API key, project access, and model settings.") from error
+        if error.code in (401, 403):
+            raise HTTPException(status_code=502, detail="The AI provider rejected the request. Check AI_API_KEY and your account limits/credits.") from error
+        if error.code in (400, 404):
+            raise HTTPException(status_code=502, detail="The AI provider could not accept this request. Check AI_MODEL and AI_BASE_URL in backend/.env.") from error
         if error.code == 429:
-            raise HTTPException(status_code=429, detail="Gemini is busy right now. Please wait a moment and try again.") from error
-        raise HTTPException(status_code=502, detail="Gemini could not answer right now. Please try again.") from error
+            raise HTTPException(status_code=429, detail="The AI is busy right now (or the free limit is reached). Please wait a moment and try again.") from error
+        raise HTTPException(status_code=502, detail="The AI could not answer right now. Please try again.") from error
     except (TimeoutError, URLError) as error:
-        raise HTTPException(status_code=504, detail="Gemini took too long to respond. Please try again.") from error
-    except (json.JSONDecodeError, KeyError, IndexError, TypeError) as error:
-        raise HTTPException(status_code=502, detail="Gemini returned an unexpected response. Please try again.") from error
+        raise HTTPException(status_code=504, detail="The AI took too long to respond. Please try again.") from error
+    except json.JSONDecodeError as error:
+        raise HTTPException(status_code=502, detail="The AI returned an unexpected response. Please try again.") from error
 
     try:
-        reply = "".join(part.get("text", "") for part in data["candidates"][0]["content"]["parts"]).strip()
+        reply = (data["choices"][0]["message"]["content"] or "").strip()
     except (KeyError, IndexError, TypeError) as error:
-        raise HTTPException(status_code=502, detail="Gemini could not provide a text reply. Please try another question.") from error
+        raise HTTPException(status_code=502, detail="The AI could not provide a text reply. Please try another question.") from error
     if not reply:
-        raise HTTPException(status_code=502, detail="Gemini returned an empty reply. Please try another question.")
+        raise HTTPException(status_code=502, detail="The AI returned an empty reply. Please try another question.")
     return ChatResponse(reply=reply)
