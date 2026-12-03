@@ -18,7 +18,7 @@ from app.services.seed_decks import seed_decks
 from app.services.study import import_legacy_study_data
 
 FRONTEND_DIR = PROJECT_DIR / "frontend"
-PAGES = {"/", "/dashboard", "/decks", "/progress", "/study", "/groups"}
+PAGES = {"/", "/dashboard", "/decks", "/progress", "/study", "/groups", "/cards/new", "/cards/edit"}
 
 
 @asynccontextmanager

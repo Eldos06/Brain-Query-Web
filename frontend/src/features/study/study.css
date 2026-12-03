@@ -23,9 +23,11 @@
 .study-hint{margin-top:14px;text-align:center;color:#8a7490;font-size:14px}
 .study-finished{cursor:default}
 .deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:28px}
+.study-deck-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px}.study-deck-actions p{margin:0;color:#806c85;font-size:14px}.study-deck-actions a{text-decoration:none}
+.study-empty{max-width:560px;margin:80px auto;padding:40px;text-align:center}.study-empty>span{display:grid;width:54px;height:54px;margin:0 auto 18px;place-items:center;border-radius:16px;color:#632b6b;background:#f5eff6;font-size:26px}.study-empty h2{margin-bottom:8px;color:#4d2153}.study-empty p{margin-bottom:22px;color:#806c85}
 .deck-tile{display:flex;flex-direction:column;gap:8px;padding:24px;text-align:left;border-radius:20px;border:2px solid #ddcbe0;background:#fff;color:#632b6b;font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .deck-tile:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(99,43,107,.15)}
 .deck-tile strong{font-size:22px}.deck-tile span{color:#7a5a80;font-size:14px}.deck-tile small{color:#9d80b9}
 
 .is-flipped .study-front{margin:6px 0}
-@media(max-width:700px){.study-card{height:380px;padding:24px 20px}.study-stage{min-height:400px}.study-actions{gap:8px}}
+@media(max-width:700px){.study-card{height:380px;padding:24px 20px}.study-stage{min-height:400px}.study-actions{gap:8px}.study-deck-actions{align-items:flex-start;flex-direction:column}.study-empty{margin:52px auto;padding:28px 20px}}

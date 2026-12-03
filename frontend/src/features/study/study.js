@@ -5,13 +5,6 @@ import { recordActivity } from "../progress/activity.js";
 const THRESHOLD = 110;            // how many px you must drag to "choose" a side
 const REINSERT = { again: 3, hard: 7 }; // card returns after N other cards
 const RATING_MAP = { again: "HARD", hard: "NORMAL", easy: "EASY" }; // backend enum
-const DEMO_CARDS = [
-  { id: "demo-1", front: "What is the SI unit of electric resistance?", back: "Ohm (Ω)", note: "1 Ω = 1 volt per ampere" },
-  { id: "demo-2", front: "What is the SI unit of force?", back: "Newton (N)", note: "1 N = 1 kg·m/s²" },
-  { id: "demo-3", front: "What is the SI unit of energy?", back: "Joule (J)", note: "1 J = 1 N·m" },
-  { id: "demo-4", front: "What is the SI unit of power?", back: "Watt (W)", note: "1 W = 1 J/s" },
-];
-
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
@@ -27,19 +20,24 @@ async function fetchDecks() {
 
 export async function renderStudy(page) {
   page.innerHTML = `<section class="study-page"><p role="status">Loading cards…</p></section>`;
-  const decks = (await fetchDecks()).filter((d) => d.cards.length);
+  const decks = await fetchDecks();
   if (!page.isConnected) return;
   const wanted = new URLSearchParams(location.search).get("deck");
   const chosen = decks.find((d) => d.id === wanted);
-  if (chosen) return runSession(page, chosen);
-  if (!decks.length) return runSession(page, { title: "Physics", cards: DEMO_CARDS });
+  if (chosen?.cards.length) return runSession(page, chosen);
+  const playableDecks = decks.filter((deck) => deck.cards.length);
+  if (!playableDecks.length || (chosen && !chosen.cards.length)) {
+    page.innerHTML = `<section class="study-page"><header class="study-head"><a class="study-back" href="/decks" data-link aria-label="Back to My Decks">←</a><h1>${chosen ? esc(chosen.title) : "Study Session"}</h1></header><div class="study-empty panel"><span aria-hidden="true">▤</span><h2>${chosen ? "This deck is empty" : "No cards to study yet"}</h2><p>Add a front and answer to start a study session. Your cards will stay in your library.</p><a class="button button--primary" href="/cards/new${chosen ? `?deck=${encodeURIComponent(chosen.id)}` : ""}" data-link>Create a card</a></div></section>`;
+    return;
+  }
 
   // deck picker
   page.innerHTML = `<section class="study-page"><header class="study-head"><h1>Choose a deck</h1></header>
-    <div class="deck-grid">${decks.map((d) => `<button class="deck-tile" data-id="${esc(d.id)}"><strong>${esc(d.title)}</strong><span>${esc(d.description || "")}</span><small>${d.cards.length} cards</small></button>`).join("")}</div></section>`;
+    <div class="study-deck-actions"><p>Pick a deck to begin reviewing.</p><a class="button" href="/cards/new" data-link>＋ Create card</a></div>
+    <div class="deck-grid">${playableDecks.map((d) => `<button class="deck-tile" data-id="${esc(d.id)}"><strong>${esc(d.title)}</strong><span>${esc(d.description || "")}</span><small>${d.cards.length} cards</small></button>`).join("")}</div></section>`;
   page.querySelectorAll(".deck-tile").forEach((tile) => tile.addEventListener("click", () => {
     history.pushState({}, "", `/study?deck=${tile.dataset.id}`);
-    runSession(page, decks.find((d) => d.id === tile.dataset.id));
+    runSession(page, playableDecks.find((d) => d.id === tile.dataset.id));
   }));
 }
 

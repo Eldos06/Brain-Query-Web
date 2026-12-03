@@ -1,10 +1,10 @@
 """REST API for the Student → Deck → Card → Rating data model."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
-from app.schemas.learning import CardCreate, CardRead, DeckCreate, DeckRead, RatingCreate, RatingRead, StudentCreate, StudentRead
+from app.schemas.learning import CardCreate, CardRead, CardUpdate, DeckCreate, DeckRead, RatingCreate, RatingRead, StudentCreate, StudentRead
 from app.services import learning as learning_service
 
 router = APIRouter(tags=["flashcards"])
@@ -72,6 +72,23 @@ def get_card(card_id: str, db: Session = Depends(get_db)) -> CardRead:
         return learning_service.get_card(db, card_id)
     except LookupError as error:
         raise _not_found(error) from error
+
+
+@router.put("/cards/{card_id}", response_model=CardRead)
+def update_card(card_id: str, payload: CardUpdate, db: Session = Depends(get_db)) -> CardRead:
+    try:
+        return learning_service.update_card(db, card_id, payload)
+    except LookupError as error:
+        raise _not_found(error) from error
+
+
+@router.delete("/cards/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_card(card_id: str, db: Session = Depends(get_db)) -> Response:
+    try:
+        learning_service.delete_card(db, card_id)
+    except LookupError as error:
+        raise _not_found(error) from error
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/cards/{card_id}/ratings", response_model=list[RatingRead])

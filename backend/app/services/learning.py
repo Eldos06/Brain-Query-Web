@@ -9,7 +9,7 @@ from app.models.card import Card
 from app.models.deck import Deck
 from app.models.rating import Rating
 from app.models.student import Student
-from app.schemas.learning import CardCreate, DeckCreate, RatingCreate, StudentCreate
+from app.schemas.learning import CardCreate, CardUpdate, DeckCreate, RatingCreate, StudentCreate
 
 
 def _required(entity, message: str):
@@ -72,6 +72,23 @@ def create_card(db: Session, payload: CardCreate) -> Card:
     db.commit()
     db.refresh(card)
     return card
+
+
+def update_card(db: Session, card_id: str, payload: CardUpdate) -> Card:
+    card = get_card(db, card_id)
+    get_deck(db, payload.deck_id)
+    card.deck_id = payload.deck_id
+    card.front = payload.front
+    card.back = payload.back
+    db.commit()
+    db.refresh(card)
+    return card
+
+
+def delete_card(db: Session, card_id: str) -> None:
+    card = get_card(db, card_id)
+    db.delete(card)
+    db.commit()
 
 
 def list_ratings(db: Session, card_id: str) -> list[Rating]:

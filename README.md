@@ -22,7 +22,7 @@ Python serves both the website and the API. The default local database is SQLite
 
 - `frontend/index.html` — HTML entry point and CSS links.
 - `frontend/src/main.js` — browser navigation and page rendering.
-- `frontend/src/features/` — Home, Progress, and Groups pages.
+- `frontend/src/features/` — Home, Decks, Cards, Study, Progress, and Groups pages.
 - `frontend/src/styles/` — shared CSS.
 - `frontend/public/` — images and favicon.
 - `backend/app/` — FastAPI routes, schemas, business services, and SQLAlchemy models.
@@ -34,7 +34,7 @@ Python serves both the website and the API. The default local database is SQLite
 
 ## Current features
 
-Home supports notes, file selection/removal, profile and notification dialogs, and a sample flashcard. Reveal its answer and choose **Mark as learned** to record a review. AI generation and live study remain labeled previews. Decks and Study Session are placeholders.
+Home supports notes, file selection/removal, profile and notification dialogs, and a sample flashcard. Reveal its answer and choose **Mark as learned** to record a review. AI generation remains a preview. **My Decks** lists saved decks and cards; create cards, edit their front/back, move them to another deck, or delete them. New cards and decks are saved through the API in the local database. **Study Session** uses saved cards and links to card creation when a deck is empty.
 
 Progress (`/progress`) shows a GitHub-style daily activity calendar, yearly totals, active days, and current/longest streaks. Select a square to see its date and card count. Colors represent 0, 1–9, 10–24, 25–49, and 50+ cards; the darkest square means 50 or more. Log offline study by date and count. Counts represent completed card reviews, so reviewing a card again can count again. Home uses the same saved history. Your calendar starts empty and persists across restarts.
 

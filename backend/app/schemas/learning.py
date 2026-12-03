@@ -55,6 +55,18 @@ class CardCreate(BaseModel):
     front: str = Field(min_length=1, max_length=20_000)
     back: str = Field(min_length=1, max_length=20_000)
 
+    @field_validator("front", "back")
+    @classmethod
+    def trim_card_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Card text cannot be empty.")
+        return value
+
+
+class CardUpdate(CardCreate):
+    """Complete replacement for the editable fields on a card."""
+
 
 class CardRead(ReadModel):
     id: str

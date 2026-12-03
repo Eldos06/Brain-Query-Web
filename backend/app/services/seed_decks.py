@@ -1,9 +1,8 @@
-"""Starter decks (Physics, Math, History) so the study screen has content.
+"""Seed optional starter decks (Physics, Math, History) for a first run.
 
-Safe to run on every startup: a deck is only created if it doesn't exist yet,
-and cards are only added to decks created by this script. To add more
-questions, just add lines to SAMPLE_DECKS below, then delete backend/data/brainquery.db
-(or create a new deck name) and restart.
+Existing decks are left untouched. Users can create and manage their own decks
+and cards through the API; those records are stored in the configured database.
+Changes to these starter examples only affect decks that have not been seeded yet.
 """
 
 from uuid import uuid4

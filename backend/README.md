@@ -33,6 +33,8 @@ The server binds to the local computer at http://localhost:8000 and exposes thes
 | GET | /api/decks/{deck_id} | Read one deck |
 | GET / POST | /api/cards | List cards (optional `?deck_id=`) or create a card |
 | GET | /api/cards/{card_id} | Read one card |
+| PUT | /api/cards/{card_id} | Update a card's deck, front, and back |
+| DELETE | /api/cards/{card_id} | Delete a card and its rating history |
 | GET | /api/cards/{card_id}/ratings | Read a card's rating history |
 | POST | /api/ratings | Save `HARD`, `NORMAL`, or `EASY` for a card |
 
