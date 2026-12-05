@@ -20,6 +20,22 @@ Python serves both the website and the API. The default local database is SQLite
 
 ## Project files
 
+Brain-Query-Web/
+├─ frontend/                    user interface and interactions
+│  └─ src/
+│     ├─ main.js                page navigation
+│     └─ features/
+│        ├─ cards/              card creation and editing form
+│        ├─ decks/              list of decks and cards
+│        └─ study/               study mode
+├─ backend/                     server and data handling
+│  └─ app/
+│     ├─ api/routers/            API endpoints
+│     ├─ schemas/                data validation
+│     └─ services/               card creation, editing, and deletion
+├─ infra/                       environment configuration
+└─ legacy-backup/                older files not used by the current app
+
 - `frontend/index.html` — HTML entry point and CSS links.
 - `frontend/src/main.js` — browser navigation and page rendering.
 - `frontend/src/features/` — Home, Decks, Cards, Study, Progress, and Groups pages.
